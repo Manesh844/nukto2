@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(cuid())
+  fullName      String
+  username      String        @unique
+  email         String        @unique
+  password      String
+  phone         String
+  gender        String
+  dateOfBirth   DateTime?
+  city          String
+  avatarUrl     String?
+  role          String        @default("user")
+  status        String        @default("active")
+  walletBalance Float         @default(0)
+  agreedToTerms Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  orders        Order[]
+  transactions  Transaction[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  status      String    @default("active")
+  createdAt   DateTime  @default(now())
+  products    Product[]
+}
+
+model Product {
+  id             String      @id @default(cuid())
+  title          String
+  description    String?
+  price          Float
+  originalPrice  Float?
+  nuktaCoinPrice Float?
+  stock          Int         @default(0)
+  images         String[]
+  categoryId     String
+  category       Category    @relation(fields: [categoryId], references: [id])
+  status         String      @default("active")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  orderItems     OrderItem[]
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  userId           String
+  user             User        @relation(fields: [userId], references: [id])
+  items            OrderItem[]
+  totalAmount      Float
+  paymentMethod    String
+  paymentStatus    String      @default("pending")
+  paymentProofUrl  String?
+  transactionId    String?
+  orderStatus      String      @default("pending")
+  deliveryName     String
+  deliveryPhone    String
+  deliveryAddress  String
+  deliveryCity     String
+  deliveryProvince String
+  postalCode       String?
+  deliveryNote     String?
+  deliveryStatus   String      @default("pending")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+}
+
+model Transaction {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  type           String
+  amount         Float
+  method         String?
+  accountNumber  String?
+  transactionRef String?
+  proofUrl       String?
+  status         String   @default("pending")
+  note           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
